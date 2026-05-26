@@ -97,7 +97,7 @@ export default function Header() {
             </Link>
 
             <Link
-              href="#pricing"
+              href="#About"
               className="
                 font-medium
                 transition-all
@@ -111,7 +111,7 @@ export default function Header() {
                 dark:hover:text-cyan-400
               "
             >
-              Pricing
+              About
             </Link>
 
             <Link
@@ -164,7 +164,7 @@ export default function Header() {
           </Link> :
             <div className="flex items-center gap-3">
 
-              <Link href="#login">
+              <Link href="#Login">
 
                 <Button
                   variant="outline"

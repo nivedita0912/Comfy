@@ -137,7 +137,7 @@ export default function SignUp() {
           <p className="text-sm text-gray-300 mt-2">
             Already have an account?{" "}
             <span className="text-violet-300 hover:text-violet-200 cursor-pointer">
-              <Link href="/#login">Login</Link>
+              <Link href="/#Login">Login</Link>
             </span>
           </p>
         </CardFooter>

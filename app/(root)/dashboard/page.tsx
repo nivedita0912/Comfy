@@ -26,7 +26,7 @@ export default function Dashboard() {
 
       if (!userDetails) {
 
-         router.push("/#login");
+         router.push("/#Login");
       }
 
    }, [

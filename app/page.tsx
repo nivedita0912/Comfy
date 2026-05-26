@@ -7,6 +7,8 @@ import FeaturesSection from "@/components/features";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
+import Login from "@/components/login";
+import About from "@/components/about";
 
 // Hero Section Component
 const HeroSection = () => {
@@ -109,7 +111,12 @@ const App = () => {
       <HeroSection />
       <InteractiveStats />
       <FeaturesSection />
-      {/* <Login /> */}
+      <div id="Login">
+        <Login  />
+      </div>
+            <div id="About">
+        <About />
+      </div>
       {/* Final CTA Section */}
       <section className="py-20 text-center">
         <div className="max-w-4xl mx-auto px-6">
