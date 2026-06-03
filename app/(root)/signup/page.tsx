@@ -37,9 +37,8 @@ export default function SignUp() {
       [target.id]: target.value,
     }));
   }
-
   async function handleSignUp() {
-    const response = await fetch("http://localhost:8080/api/signin", {
+    const response = await fetch("/signin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formdata),
@@ -52,8 +51,6 @@ export default function SignUp() {
 
     const user = await response.json();
     if (user) {
-      
-        localStorage.setItem("token",user.Token)
       setUserDetails(user);
       router.push("/");
     }

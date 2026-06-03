@@ -26,24 +26,25 @@ export default function Login() {
             })
         )
     }
-
     async function handleOnSubmit() {
         console.log(LoginUser);
-        const response = await fetch("http://localhost:8080/api/login",
+        const response = await fetch("/login",
             {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(LoginUser),
             })
         const responsefromDb = await response.json();
         if (responsefromDb.success) {
             setUserDetails(responsefromDb.checkedUser);
-            localStorage.setItem("token",responsefromDb.token);
             console.log(responsefromDb.checkedUser);
         }
+        setLoginUser({
+            password: "",
+            email: "",
+        })
     }
-
-
     return (
         <section className="min-h-screen flex items-center justify-center px-6 py-20">
             {/* Unified split card */}
@@ -83,7 +84,6 @@ export default function Login() {
                                 className="bg-white/5 border-0 border-b border-blue-500/50 rounded-none focus:border-blue-400 text-white placeholder:text-gray-600 px-0"
                             />
                         </div>
-
                         <div className="grid gap-2">
                             <div className="flex items-center justify-between">
                                 <Label htmlFor="password" className="text-gray-400 text-sm">Password</Label>
@@ -115,7 +115,6 @@ export default function Login() {
                         >
                             Login with Google
                         </Button>
-
                         <p className="text-center text-sm text-gray-500">
                             Don&apos;t have an account?{" "}
                             <a href="/signup" className="text-blue-400 hover:underline underline-offset-4">
