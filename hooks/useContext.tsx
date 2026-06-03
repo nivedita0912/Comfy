@@ -17,8 +17,6 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthContextProvider({ children }: { children: ReactNode }) {
   const [userDetails, setUserDetailsState] = useState<IUserDetailsContext | null>(null);
-
-  // Load from localStorage on first render
   useEffect(() => {
     const stored = localStorage.getItem("userDetails");
     if (stored) {
