@@ -9,13 +9,6 @@ import {
     Eye,
 } from "lucide-react";
 import { AdjustControls } from "@/components/tools/adjust.tool";
-// import { BackgroundControls } from "./_tools/background-controls";
-// import { useCanvas } from "@/context/context";
-// import { TextControls } from "./_tools/text";
-// import { AIExtenderControls } from "./_tools/ai-extend";
-// import { ResizeControls } from "./_tools/resize";
-// import { AIEdit } from "./_tools/ai-edit";
-// import { CropContent } from "./_tools/crop";
 import { IProject } from "@/hooks/useDashboard";
 import { useCanvas } from "@/context/context";
 import { AIEdit } from "../tools/ai-edit";
