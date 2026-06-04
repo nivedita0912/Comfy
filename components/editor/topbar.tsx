@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowLeft, RotateCcw, RotateCw, Crop, Expand, Sliders,
   Palette, Maximize2, ChevronDown, Text, RefreshCcw, Loader2,
@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useCanvas } from "@/context/context";
 import { FabricImage } from "fabric";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useContext";
 
 interface IProject {
   _id: string;
@@ -24,7 +25,7 @@ interface IProject {
   updatedAt: number;
   width: number;
   height: number;
-  originalImageUrl?: string;  // ← was missing
+  originalImageUrl?: string;
   currentImageUrl?: string;
   canvasState?: string;
 }
@@ -46,17 +47,18 @@ const EXPORT_FORMATS = [
   { format: "WEBP", quality: 0.9, label: "WebP (90% Quality)", extension: "webp" },
 ];
 
-export function EditorTopBar({ project }: { project: IProject }) {  // ← destructured correctly
+export function EditorTopBar({ project }: { project: IProject }) {
   const router = useRouter();
   const [isExporting, setIsExporting] = useState(false);
   const [exportFormat, setExportFormat] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<string[]>([]);
   const [redoStack, setRedoStack] = useState<string[]>([]);
-  const isUndoRedoRef = useRef(false); // ← ref, not state — reads always current
+  const isUndoRedoRef = useRef(false);
   const { activeTool, onToolChange, canvasEditor } = useCanvas();
   const [user, setUser] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isLoadingUser, setIsLoadingUser] = useState(true);
+  const { userDetails, setUserDetails } = useAuth();
+
   const updateProject = async ({
     projectId,
     canvasState,
@@ -72,14 +74,14 @@ export function EditorTopBar({ project }: { project: IProject }) {  // ← destr
   }) => {
     try {
       setIsSaving(true);
-
-      const response = await fetch(`/api/project/${projectId}`, {
+      const response = await fetch(`/api/project`, {
         method: "PATCH",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          projectId,
           canvasState,
         }),
       });
@@ -95,28 +97,7 @@ export function EditorTopBar({ project }: { project: IProject }) {  // ← destr
       setIsSaving(false);
     }
   };
-  useEffect(() => {
-    async function getCurrentUser() {
-      try {
-        const response = await fetch("/api/user/me", {
-          method: "GET",
-          credentials: "include",
-        });
 
-        const data = await response.json();
-
-        if (response.ok) {
-          setUser(data.user);
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setIsLoadingUser(false);
-      }
-    }
-
-    getCurrentUser();
-  }, []);
 
   const saveToUndoStack = useCallback(() => {
     if (!canvasEditor || isUndoRedoRef.current) return;
@@ -166,10 +147,10 @@ export function EditorTopBar({ project }: { project: IProject }) {  // ← destr
     isUndoRedoRef.current = true;
     try {
       const newUndoStack = [...undoStack];
-      const currentState = newUndoStack.pop()!; // state being left
+      const currentState = newUndoStack.pop()!; 
       const previousState = newUndoStack[newUndoStack.length - 1];
       if (previousState) {
-        setRedoStack((prev) => [...prev, currentState]); // ← push what we're leaving
+        setRedoStack((prev) => [...prev, currentState]);
         await canvasEditor.loadFromJSON(JSON.parse(previousState));
         canvasEditor.requestRenderAll();
         setUndoStack(newUndoStack);

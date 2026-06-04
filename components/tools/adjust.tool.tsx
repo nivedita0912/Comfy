@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
 import { filters } from "fabric";
 import { useCanvas } from "@/context/context";
+import { FabricImage } from "fabric";
 
 interface FilterConfig {
     key: string;
@@ -100,16 +101,19 @@ export function AdjustControls() {
     const [isApplying, setIsApplying] = useState(false);
     const { canvasEditor } = useCanvas();
 
-    const getActiveImage = () => {
+    const getActiveImage = (): FabricImage | null => {
         if (!canvasEditor) return null;
         const activeObject = canvasEditor.getActiveObject();
-        if (activeObject && activeObject.type === "image") return activeObject;
+        if (activeObject && activeObject.type === "image" && activeObject instanceof FabricImage) return activeObject;
         const objects = canvasEditor.getObjects();
-        return objects.find((obj) => obj.type === "image") || null;
+        return objects.find((obj) => obj instanceof FabricImage) ?? null;
     };
 
     const applyFilters = async (newValues: Record<string, number>) => {
         const imageObject = getActiveImage();
+        if (!(imageObject instanceof FabricImage)) {
+            return;
+        }
         if (!imageObject || isApplying) return;
         setIsApplying(true);
         try {
@@ -127,7 +131,7 @@ export function AdjustControls() {
                 }
             });
 
-            imageObject.filter = filtersToApply;
+            imageObject.filters = filtersToApply;
 
             await new Promise<void>((resolve) => {
                 imageObject.applyFilters();
@@ -155,7 +159,7 @@ export function AdjustControls() {
         applyFilters(DEFAULT_VALUES);
     };
 
-    const extractFilterValues = (imageObject) => {
+    const extractFilterValues = (imageObject: FabricImage) => {
         if (!imageObject?.filters?.length) return DEFAULT_VALUES;
 
         const extractedValues = { ...DEFAULT_VALUES };
@@ -165,7 +169,7 @@ export function AdjustControls() {
                 (c) => c.filterClass.name === filter.constructor.name
             );
             if (config) {
-                const filterValue = filter[config.valueKey];
+                const filterValue = (filter as Record<string, any>)[config.valueKey];
                 if (config.key === "hue") {
                     extractedValues[config.key] = Math.round(
                         filterValue * (180 / Math.PI)

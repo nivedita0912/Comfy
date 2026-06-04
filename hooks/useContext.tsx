@@ -24,7 +24,6 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Save to localStorage whenever userDetails changes
   function setUserDetails(user: IUserDetailsContext | null) {
     if (user) {
       localStorage.setItem("userDetails", JSON.stringify(user));
