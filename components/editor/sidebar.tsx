@@ -9,14 +9,20 @@ import {
     Eye,
 } from "lucide-react";
 import { AdjustControls } from "@/components/tools/adjust.tool";
-import { BackgroundControls } from "./_tools/background-controls";
-import { useCanvas } from "@/context/context";
-import { TextControls } from "./_tools/text";
-import { AIExtenderControls } from "./_tools/ai-extend";
-import { ResizeControls } from "./_tools/resize";
-import { AIEdit } from "./_tools/ai-edit";
-import { CropContent } from "./_tools/crop";
+// import { BackgroundControls } from "./_tools/background-controls";
+// import { useCanvas } from "@/context/context";
+// import { TextControls } from "./_tools/text";
+// import { AIExtenderControls } from "./_tools/ai-extend";
+// import { ResizeControls } from "./_tools/resize";
+// import { AIEdit } from "./_tools/ai-edit";
+// import { CropContent } from "./_tools/crop";
 import { IProject } from "@/hooks/useDashboard";
+import { useCanvas } from "@/context/context";
+import { AIEdit } from "../tools/ai-edit";
+import { AIExtenderControls } from "../tools/ai-extend";
+import { CropContent } from "../tools/crop";
+import { ResizeControls } from "../tools/resize";
+// import { TextControls } from "../tools/text";
 const TOOL_CONFIGS = {
     resize: {
         title: "Resize",
@@ -55,9 +61,9 @@ const TOOL_CONFIGS = {
     },
 };
 
-export function EditorSidebar(project: IProject) {
+export function EditorSidebar({ project }: { project: IProject }) {  
     const { activeTool } = useCanvas();
-    const toolConfig = TOOL_CONFIGS[activeTool];
+    const toolConfig = TOOL_CONFIGS[activeTool as keyof typeof TOOL_CONFIGS];
     if (!toolConfig) {
         return null;
     }
@@ -66,7 +72,6 @@ export function EditorSidebar(project: IProject) {
 
     return (
         <div className="min-w-96 border-r flex flex-col">
-            {/* Sidebar Header */}
             <div className="p-4 border-b">
                 <div className="flex items-center gap-3">
                     <Icon className="h-5 w-5 text-white" />
@@ -77,15 +82,14 @@ export function EditorSidebar(project: IProject) {
                 <p className="text-sm text-white mt-1">{toolConfig.description}</p>
             </div>
 
-            {/* Sidebar Content */}
             <div className="flex-1 p-4 overflow-y-scroll">
-                {renderToolContent(activeTool, project)}
+                {renderToolContent({ activeTool, project })}  
             </div>
         </div>
     );
 }
 
-function renderToolContent(activeTool: string, project: IProject) {
+function renderToolContent({ activeTool, project }: { activeTool: string; project: IProject; }) {
     switch (activeTool) {
         case "crop":
             return <CropContent />;
@@ -94,11 +98,11 @@ function renderToolContent(activeTool: string, project: IProject) {
         case "adjust":
             return <AdjustControls />;
         case "background":
-            return <BackgroundControls project={project} />;
+            return <AIExtenderControls project={project} />;
         case "ai_extender":
             return <AIExtenderControls project={project} />;
-        case "text":
-            return <TextControls />;
+        // case "text":
+        //     return <TextControls />;
         case "ai_edit":
             return <AIEdit project={project} />;
         default:

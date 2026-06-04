@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Loader2, Monitor } from "lucide-react";
 import { EditorTopBar } from "@/components/editor/topbar";
-// import EditorSidebar from "@/components/editor/sidebar";
 import CanvasEditor from "@/components/editor/canvas";
 import { IProject } from "@/hooks/useDashboard";
 import RingLoader from "react-spinners/RingLoader";
 import { CanvasContext } from "@/context/context";
 import { Canvas } from "fabric";
+import { EditorSidebar } from "@/components/editor/sidebar";
 
 type ActiveTool =
   | "resize"
@@ -135,10 +135,9 @@ export default function EditorPage() {
             < EditorTopBar project={project} />
 
             <div className="flex flex-1 overflow-hidden">
-              {/* <EditorSidebar project={project} /> */}
+              <EditorSidebar project={project} />
 
               <div className="flex-1 bg-slate-800">
-                {/* ✅ Fixed type — was `Project`, should be `IProject` */}
                 <CanvasEditor project={project} />
               </div>
             </div></>}

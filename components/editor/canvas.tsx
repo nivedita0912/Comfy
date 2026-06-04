@@ -23,7 +23,6 @@ interface ICanvasEditor {
     onToolChange: ((tool: ToolType) => void) | undefined;
 }
 
-// Moved outside component — stable reference, no need to be inside
 const updateProject = async ({
     projectId,
     canvasState,
@@ -31,24 +30,26 @@ const updateProject = async ({
     projectId: string;
     canvasState: string;
 }): Promise<unknown> => {
-    const response = await fetch(`/api/project/${projectId}`, {
+    const response = await fetch(`/api/project`, {
         method: "PATCH",
         credentials: "include",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ projectId, canvasState }),
+        body: JSON.stringify({ projectId,canvasState }),
     });
 
-    const data: unknown = await response.json();
+    const contentType = response.headers.get("content-type");
+    const isJson = contentType?.includes("application/json");
 
     if (!response.ok) {
-        throw new Error(
-            (data as { message?: string })?.message ?? "Failed to update project"
-        );
+        const message = isJson
+            ? ((await response.json()) as { message?: string })?.message
+            : await response.text();
+        throw new Error(message ?? `Request failed: ${response.status}`);
     }
 
-    return data;
+    return isJson ? response.json() : null;
 };
 
 function CanvasEditor({ project }: { project: IProject }) {
