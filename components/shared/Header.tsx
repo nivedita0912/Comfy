@@ -6,7 +6,7 @@ import Link from "next/link";
 import { BarLoader } from "react-spinners";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-
+import { User } from "lucide-react";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme.provider";
 import { useAuth } from "@/hooks/useContext";
@@ -114,7 +114,7 @@ export default function Header() {
               About
             </Link>
 
-            <Link
+            {/* <Link
               href="#contact"
               className="
                 font-medium
@@ -130,7 +130,7 @@ export default function Header() {
               "
             >
               Contact
-            </Link>
+            </Link> */}
 
           </div>
         )}
@@ -139,7 +139,7 @@ export default function Header() {
 
         <div className="flex items-center gap-4 ml-10 md:ml-20">
 
-          <ThemeToggle />
+          {/* <ThemeToggle /> */}
 
           {userDetails !== null ? <Link href="/dashboard">
 
@@ -177,31 +177,25 @@ export default function Header() {
 
         dark:text-white
         dark:border-white/20
-      "
-                >
+      ">
                   Login
                 </Button>
-
               </Link>
-
-              <Link href="/signup">
-
-                <Button
-                  className="
-        rounded-full
-        px-6
-
-        bg-cyan-500
-        hover:bg-cyan-600
-        text-white
-      "
-                >
-                  Sign Up
-                </Button>
-
-              </Link>
-
             </div>}
+
+          {userDetails !== null ? <Link href="/profile">
+            <Button variant="outline"
+              className=" rounded-full px-6 text-black border-black/20 dark:text-white dark:border-white/20"><User size={20} /> Profile</Button>
+          </Link> : <Link href="/signup">
+
+            <Button
+              className="rounded-full px-6 bg-cyan-500 hover:bg-cyan-600 text-white"
+            >
+              Sign Up
+            </Button>
+
+          </Link>
+          }
 
         </div>
 

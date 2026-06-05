@@ -48,6 +48,7 @@ export default function RootLayout({
               <Toaster richColors />
               {children}
             </main>
+              
           </ThemeProvider>
         </AuthContextProvider>
       </body>

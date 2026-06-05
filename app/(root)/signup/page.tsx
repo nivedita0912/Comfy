@@ -38,7 +38,7 @@ export default function SignUp() {
     }));
   }
   async function handleSignUp() {
-    const response = await fetch("/signin", {
+    const response = await fetch("api/signin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formdata),

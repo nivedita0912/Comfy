@@ -6,11 +6,10 @@ import FeaturesSection from "@/components/features";
 // import PricingSection from "@/components/pricing";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Login from "@/components/login";
 import About from "@/components/about";
 
-// Hero Section Component
 const HeroSection = () => {
   const [textVisible, setTextVisible] = useState<boolean>(false);
   const [demoHovered, setDemoHovered] = useState<boolean>(false);
@@ -104,7 +103,6 @@ const HeroSection = () => {
   );
 };
 
-// Main App Component
 const App = () => {
   return (
     <div className="pt-36">
@@ -112,11 +110,12 @@ const App = () => {
       <InteractiveStats />
       <FeaturesSection />
       <div id="Login">
-        <Login  />
+        <Login />
       </div>
-            <div id="About">
+      <div id="About">
         <About />
       </div>
+     
       {/* Final CTA Section */}
       <section className="py-20 text-center">
         <div className="max-w-4xl mx-auto px-6">

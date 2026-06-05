@@ -3,9 +3,11 @@
 import { useContext, createContext, ReactNode, useState, useEffect } from "react";
 
 export interface IUserDetailsContext {
-  name: string;
+  username: string;
   id: string;
   plan: string;
+  role:string;
+  Description:string;
 }
 
 interface AuthContextType {

@@ -22,8 +22,8 @@ export default function Dashboard() {
    const route = useRouter();
    const [Projects, setProjects] = useState<IProject[]>([]);
    const [isLoading, setLodaing] = useState<boolean>(true);
-   const { setUserDetails } = useAuth();
-
+   const { userDetails } = useAuth();
+    const Route = useRouter();
    useEffect(() => {
       async function getProjects() {
          try {
@@ -47,6 +47,10 @@ export default function Dashboard() {
 
       getProjects();
    }, []);
+if (!userDetails) {
+    Route.push("/");
+    return null;
+}
 
    return (
       <div className="min-h-screen pt-32 pb-16">

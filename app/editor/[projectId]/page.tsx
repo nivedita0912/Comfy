@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Loader2, Monitor } from "lucide-react";
 import { EditorTopBar } from "@/components/editor/topbar";
 import CanvasEditor from "@/components/editor/canvas";
@@ -9,6 +9,7 @@ import RingLoader from "react-spinners/RingLoader";
 import { CanvasContext } from "@/context/context";
 import { Canvas } from "fabric";
 import { EditorSidebar } from "@/components/editor/sidebar";
+import { useAuth } from "@/hooks/useContext";
 
 type ActiveTool =
   | "resize"
@@ -29,7 +30,8 @@ export default function EditorPage() {
   const [activeTool, setActiveTool] = useState<ActiveTool>("resize");
   const [error, setError] = useState<string>("");
   const [project, setProject] = useState<IProject>();
-
+  const { userDetails } = useAuth();
+  const Route = useRouter();
   useEffect(() => {
     async function getResponse() {
       try {
@@ -37,7 +39,7 @@ export default function EditorPage() {
           method: "GET",
           credentials: "include",
         });
-         const data = await res.json();
+        const data = await res.json();
         if (!data.success) {
           const text = await res.text();
           throw new Error(`Server error ${res.status}: ${text.slice(0, 100)}`);
@@ -59,7 +61,10 @@ export default function EditorPage() {
 
     if (projectId) getResponse();
   }, [projectId]); // ✅ projectId added to deps — was []
-
+  if (!userDetails) {
+    Route.push("/");
+    return null;
+  }
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useState } from "react";
 import { useAuth } from "@/hooks/useContext";
+import { useRouter } from "next/navigation";
 interface FormData {
     password: string;
     email: string;
@@ -16,9 +17,10 @@ export default function Login() {
         email: "",
 
     });
+    const Route = useRouter();
 
     function handleOnChange(target: HTMLInputElement) {
-        console.log(target.value);
+        // console.log(target.value);
         setLoginUser(
             (prev) => ({
                 ...prev,
@@ -28,7 +30,7 @@ export default function Login() {
     }
     async function handleOnSubmit() {
         console.log(LoginUser);
-        const response = await fetch("/login",
+        const response = await fetch("/api/login",
             {
                 method: "POST",
                 credentials: "include",
@@ -38,6 +40,7 @@ export default function Login() {
         const responsefromDb = await response.json();
         if (responsefromDb.success) {
             setUserDetails(responsefromDb.checkedUser);
+   Route.push("/dashboard");
             console.log(responsefromDb.checkedUser);
         }
         setLoginUser({
@@ -47,10 +50,8 @@ export default function Login() {
     }
     return (
         <section className="min-h-screen flex items-center justify-center px-6 py-20">
-            {/* Unified split card */}
             <div className="flex flex-col md:flex-row w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl shadow-blue-500/20 border border-white/10">
 
-                {/* Left panel - illustration */}
                 <div className="flex-1 relative bg-linear-to-br from-blue-600 via-blue-700 to-indigo-900 flex flex-col items-center justify-center p-10 min-h-72">
                     <Image
                         src="/login.png"
@@ -64,7 +65,6 @@ export default function Login() {
                     </div>
                 </div>
 
-                {/* Right panel - form */}
                 <div className="flex-1 bg-[#0f0f14] flex flex-col justify-center px-10 py-12">
                     <p className="text-gray-400 text-sm mb-1">Hello!</p>
                     <h2 className="text-2xl font-bold text-white mb-1">
@@ -87,9 +87,9 @@ export default function Login() {
                         <div className="grid gap-2">
                             <div className="flex items-center justify-between">
                                 <Label htmlFor="password" className="text-gray-400 text-sm">Password</Label>
-                                <a href="#" className="text-xs text-blue-400 hover:underline underline-offset-4">
+                                {/* <a href="#" className="text-xs text-blue-400 hover:underline underline-offset-4">
                                     Forgot Password?
-                                </a>
+                                </a> */}
                             </div>
                             <Input
                                 id="password"
@@ -108,13 +108,13 @@ export default function Login() {
                             Login
                         </Button>
 
-                        <Button
+                        {/* <Button
                             type="button"
                             variant="outline"
                             className="w-full border-white/10 text-gray-300 hover:bg-white/5 rounded-xl py-5"
                         >
                             Login with Google
-                        </Button>
+                        </Button> */}
                         <p className="text-center text-sm text-gray-500">
                             Don&apos;t have an account?{" "}
                             <a href="/signup" className="text-blue-400 hover:underline underline-offset-4">

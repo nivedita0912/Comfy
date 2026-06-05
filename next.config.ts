@@ -1,15 +1,27 @@
 import type { NextConfig } from "next";
 
+const backendUrl = process.env.NODE_ENV === "production"
+    ? "https://comfybackend.onrender.com"
+    : "http://localhost:8080";
+
 const nextConfig: NextConfig = {
-   reactStrictMode: false,
-   async rewrites() {
-      return [
-         {
-            source: "/api/:path*",
-            destination: "http://localhost:8080/api/:path*",
-         },
-      ];
-   },
+    reactStrictMode: false,
+    images: {
+        remotePatterns: [
+            {
+                protocol: "https",
+                hostname: "api.dicebear.com",
+            },
+        ],
+    },
+    async rewrites() {
+        return [
+            {
+                source: "/api/:path*",
+                destination: `${backendUrl}/api/:path*`,
+            },
+        ];
+    },
 };
 
 export default nextConfig;
