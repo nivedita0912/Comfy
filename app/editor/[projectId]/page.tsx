@@ -60,11 +60,13 @@ export default function EditorPage() {
     }
 
     if (projectId) getResponse();
-  }, [projectId]); // ✅ projectId added to deps — was []
-  if (!userDetails) {
+  }, [projectId]);
+  
+  useEffect(() => {
+    if (!userDetails) {
     Route.push("/");
-    return null;
   }
+  },[userDetails])
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">

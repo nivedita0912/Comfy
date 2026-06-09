@@ -2,283 +2,362 @@
 
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
-import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Wand2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+    Trash2,
+    Palette,
+    Image as ImageIcon,
+    Search,
+    Download,
+    Loader2,
+} from "lucide-react";
+import { HexColorPicker } from "react-colorful";
 import { useCanvas } from "@/context/context";
-import { FabricImage, FabricObject } from "fabric";
-import { IProject } from "@/hooks/useDashboard";
+import { FabricImage } from "fabric";
 
-type Direction = "top" | "bottom" | "left" | "right";
-
-interface DirectionConfig {
-    key: Direction;
-    label: string;
-    icon: React.ElementType;
-}
-
-interface Dimensions {
+interface IProject {
+    _id: string;
+    title: string;
+    originalImageUrl?: string;  
+    currentImageUrl?: string;   
+    thumbnailUrl?: string;
     width: number;
     height: number;
+    canvasState?: string;
+    createdAt: number;
+    updatedAt: number;
+}
+interface UnsplashImage {
+    id: string;
+    alt_description: string;
+    urls: { small: string; regular: string };
+    user: { name: string };
 }
 
-interface UpdateProjectParams {
-    projectId: string;
-    currentImageUrl: string;
-    canvasState: object;
-}
+export function BackgroundControls({ project }: { project: IProject }) {
+    const { canvasEditor, processingMessage, setProcessingMessage } = useCanvas();
+    const [backgroundColor, setBackgroundColor] = useState<string>("#ffffff");
+    const [searchQuery, setSearchQuery] = useState<string>("");
+    const [unsplashImages, setUnsplashImages] = useState<UnsplashImage[]>([]);
+    const [isSearching, setIsSearching] = useState<boolean>(false);
+    const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
 
-const DIRECTIONS: DirectionConfig[] = [
-    { key: "top", label: "Top", icon: ArrowUp },
-    { key: "bottom", label: "Bottom", icon: ArrowDown },
-    { key: "left", label: "Left", icon: ArrowLeft },
-    { key: "right", label: "Right", icon: ArrowRight },
-];
-
-const FOCUS_MAP: Record<Direction, string> = {
-    left: "fo-right",
-    right: "fo-left",
-    top: "fo-bottom",
-    bottom: "fo-top",
-};
-
-const updateProject = async (params: UpdateProjectParams): Promise<void> => {
-    const response = await fetch("/api/project", {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            currentImageUrl: params.currentImageUrl,
-            canvasState: params.canvasState,
-        }),
-    });
-
-    if (!response.ok) {
-        const contentType = response.headers.get("content-type");
-        const error = contentType?.includes("application/json")
-            ? ((await response.json()) as { message?: string })?.message
-            : await response.text();
-        throw new Error(error ?? `Request failed: ${response.status}`);
-    }
-};
-
-export function AIExtenderControls({ project }: { project: IProject }) {
-    const { canvasEditor, setProcessingMessage } = useCanvas();
-    const [selectedDirection, setSelectedDirection] = useState<Direction | null>(null);
-    const [extensionAmount, setExtensionAmount] = useState<number>(200);
-
-    const getMainImage = (): FabricObject | null =>
-        canvasEditor?.getObjects().find((obj) => obj.type === "image") ?? null;
-
-    const getImageSrc = (image: FabricObject | null): string => {
-        const img = image as FabricImage & { _element?: { src: string }; src?: string };
-        return img?.getSrc?.() || img?._element?.src || img?.src || "";
+    const getMainImage = () => {
+        if (!canvasEditor) return null;
+        const objects = canvasEditor.getObjects();
+        return objects.find((obj) => obj.type === "image") || null;
     };
 
-    const hasBackgroundRemoval = (): boolean => {
-        const imageSrc = getImageSrc(getMainImage());
-        return (
-            imageSrc.includes("e-bgremove") ||
-            imageSrc.includes("e-removedotbg") ||
-            imageSrc.includes("e-changebg")
-        );
-    };
-
-    const calculateDimensions = (): Dimensions => {
-        const image = getMainImage();
-        if (!image || !selectedDirection) return { width: 0, height: 0 };
-
-        const currentWidth = (image.width ?? 0) * (image.scaleX ?? 1);
-        const currentHeight = (image.height ?? 0) * (image.scaleY ?? 1);
-
-        const isHorizontal = (["left", "right"] as Direction[]).includes(selectedDirection);
-        const isVertical = (["top", "bottom"] as Direction[]).includes(selectedDirection);
-
-        return {
-            width: Math.round(currentWidth + (isHorizontal ? extensionAmount : 0)),
-            height: Math.round(currentHeight + (isVertical ? extensionAmount : 0)),
-        };
-    };
-
-    const buildExtensionUrl = (imageUrl: string): string => {
-        if (!imageUrl || !selectedDirection) return imageUrl;
-
-        const baseUrl = imageUrl.split("?")[0];
-        const { width, height } = calculateDimensions();
-
-        const transformations: string[] = [
-            "bg-genfill",
-            `w-${width}`,
-            `h-${height}`,
-            "cm-pad_resize",
-        ];
-
-        const focus = FOCUS_MAP[selectedDirection];
-        if (focus) transformations.push(focus);
-
-        return `${baseUrl}?tr=${transformations.join(",")}`;
-    };
-
-    const selectDirection = (direction: Direction): void => {
-        setSelectedDirection((prev) => (prev === direction ? null : direction));
-    };
-
-    const applyExtension = async (): Promise<void> => {
+    const handleBackgroundRemoval = async () => {
         const mainImage = getMainImage();
-        if (!mainImage || !selectedDirection || !canvasEditor) return;
-
-        setProcessingMessage("Extending image with AI...");
+        if (!mainImage || !project) return;
+        if (!canvasEditor) return;
+        setProcessingMessage("Removing background with AI...");
 
         try {
-            const currentImageUrl = getImageSrc(mainImage);
-            const extendedUrl = buildExtensionUrl(currentImageUrl);
+            console.log(project);
+            const CurrentImageUrl = project?.currentImageUrl || project?.originalImageUrl;
+            console.log(project?.currentImageUrl);
+            if (!CurrentImageUrl) {
+                alert("No image URL found for this project.");
+                return;
+            }
 
-            const extendedImage = await FabricImage.fromURL(extendedUrl, {
+            const bgRemovedUrl = CurrentImageUrl.includes("ik.imagekit.io")
+                ? `${CurrentImageUrl.split("?")[0]}?tr=e-bgremove`
+                : CurrentImageUrl;
+
+            const processedImage = await FabricImage.fromURL(bgRemovedUrl, {
                 crossOrigin: "anonymous",
             });
 
-            const scale = Math.min(
-                project.width / (extendedImage.width ?? 1),
-                project.height / (extendedImage.height ?? 1),
-                1
-            );
-
-            extendedImage.set({
-                left: project.width / 2,
-                top: project.height / 2,
-                originX: "center",
-                originY: "center",
-                scaleX: scale,
-                scaleY: scale,
-                selectable: true,
-                evented: true,
-            });
+            const currentProps = {
+                left: mainImage.left,
+                top: mainImage.top,
+                scaleX: mainImage.scaleX,
+                scaleY: mainImage.scaleY,
+                angle: mainImage.angle,
+                originX: mainImage.originX,
+                originY: mainImage.originY,
+            };
 
             canvasEditor.remove(mainImage);
-            canvasEditor.add(extendedImage);
-            canvasEditor.setActiveObject(extendedImage);
+            processedImage.set(currentProps);
+            canvasEditor.add(processedImage);
+            processedImage.setCoords();
+            canvasEditor.setActiveObject(processedImage);
+            canvasEditor.calcOffset();
             canvasEditor.requestRenderAll();
-
-            await updateProject({
-                projectId: project._id,
-                currentImageUrl: extendedUrl,
-                canvasState: canvasEditor.toJSON() as object,
-            });
-
-            setSelectedDirection(null);
         } catch (error) {
-            console.error("Error applying extension:", error);
-            alert("Failed to extend image. Please try again.");
+            console.error("Error removing background:", error);
+            alert("Failed to remove background. Please try again.");
         } finally {
             setProcessingMessage(null);
         }
     };
 
+    const handleColorBackground = () => {
+        if (!canvasEditor) return;
+        canvasEditor.backgroundColor = backgroundColor;
+        canvasEditor.requestRenderAll();
+    };
+
+    const handleRemoveBackground = () => {
+        if (!canvasEditor) return;
+        canvasEditor.backgroundColor = "";
+        canvasEditor.backgroundImage = undefined;
+        canvasEditor.requestRenderAll();
+    };
+
+    const searchUnsplashImages = async () => {
+        if (!searchQuery.trim()) return;
+        setIsSearching(true);
+        try {
+            const response = await fetch(`/api/unsplash/search?query=${encodeURIComponent(searchQuery)}`, {
+                method: "GET",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+            });
+
+            const data = await response.json();
+            setUnsplashImages(data.results || []);
+        } catch (error) {
+            console.error("Error searching Unsplash:", error);
+            alert("Failed to search images. Please try again.");
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const handleImageBackground = async (imageUrl: string, imageId: string) => {
+        if (!canvasEditor) return;
+        setSelectedImageId(imageId);
+        try {
+            await fetch(`/api/unsplash/download/${imageId}`,
+                {
+                    method: "GET",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
+
+            const fabricImage = await FabricImage.fromURL(imageUrl, {
+                crossOrigin: "anonymous",
+            });
+
+            const canvasWidth = project.width;
+            const canvasHeight = project.height;
+
+            const scaleX = canvasWidth / fabricImage.width;
+            const scaleY = canvasHeight / fabricImage.height;
+            const scale = Math.max(scaleX, scaleY);
+
+            fabricImage.set({
+                scaleX: scale,
+                scaleY: scale,
+                originX: "center",
+                originY: "center",
+                left: canvasWidth / 2,
+                top: canvasHeight / 2,
+            });
+
+            canvasEditor.backgroundImage = fabricImage;
+            canvasEditor.requestRenderAll();
+        } catch (error) {
+            console.error("Error setting background image:", error);
+            alert("Failed to set background image. Please try again.");
+        } finally {
+            setSelectedImageId(null);
+        }
+    };
+
+    const handleSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") searchUnsplashImages();
+    };
+
     if (!canvasEditor) {
-        return <div className="p-4 text-white/70 text-sm">Canvas not ready</div>;
-    }
-
-    const mainImage = getMainImage();
-    if (!mainImage) {
-        return <div className="p-4 text-white/70 text-sm">Please add an image first</div>;
-    }
-
-    if (hasBackgroundRemoval()) {
         return (
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4">
-                <h3 className="text-amber-400 font-medium mb-2">Extension Not Available</h3>
-                <p className="text-amber-300/80 text-sm">
-                    AI Extension cannot be used on images with removed backgrounds. Use
-                    extension first, then remove background.
-                </p>
+            <div className="p-4">
+                <p className="text-white/70 text-sm">Canvas not ready</p>
             </div>
         );
     }
 
-    const { width: newWidth, height: newHeight } = calculateDimensions();
-
     return (
-        <div className="space-y-6">
-            {/* Direction Selection */}
-            <div>
-                <h3 className="text-sm font-medium text-white mb-3">
-                    Select Extension Direction
-                </h3>
-                <p className="text-xs text-white/70 mb-3">
-                    Choose one direction to extend your image
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                    {DIRECTIONS.map(({ key, label, icon: Icon }) => (
-                        <Button
-                            key={key}
-                            onClick={() => selectDirection(key)}
-                            variant={selectedDirection === key ? "default" : "outline"}
-                            className={`flex items-center gap-2 ${selectedDirection === key ? "bg-cyan-500 hover:bg-cyan-600" : ""
-                                }`}
-                        >
-                            <Icon className="h-4 w-4" />
-                            {label}
-                        </Button>
-                    ))}
+        <div className="space-y-6 relative h-full">
+            {/* AI Background Removal */}
+            <div className="space-y-4 pb-4 border-b border-white/10">
+                <div>
+                    <h3 className="text-sm font-medium text-white mb-2">
+                        AI Background Removal
+                    </h3>
+                    <p className="text-xs text-white/70 mb-4">
+                        Automatically remove the background from your image using AI
+                    </p>
                 </div>
-            </div>
-
-            {/* Extension Amount */}
-            <div>
-                <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm text-white">Extension Amount</label>
-                    <span className="text-xs text-white/70">{extensionAmount}px</span>
-                </div>
-                <Slider
-                    value={[extensionAmount]}
-                    onValueChange={([value]: number[]) => setExtensionAmount(value)}
-                    min={50}
-                    max={500}
-                    step={25}
+                <Button
+                    onClick={handleBackgroundRemoval}
+                    disabled={!!processingMessage || !getMainImage()}
                     className="w-full"
-                    disabled={!selectedDirection}
-                />
+                    variant="primary"
+                >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Remove Image Background
+                </Button>
+                {!getMainImage() && (
+                    <p className="text-xs text-amber-400">
+                        Please add an image to the canvas first to remove its background
+                    </p>
+                )}
             </div>
 
-            {/* Dimensions Preview */}
-            {selectedDirection && (
-                <div className="bg-slate-700/30 rounded-lg p-3">
-                    <h4 className="text-sm font-medium text-white mb-2">Extension Preview</h4>
-                    <div className="text-xs text-white/70 space-y-1">
-                        <div>
-                            Current:{" "}
-                            {Math.round((mainImage.width ?? 0) * (mainImage.scaleX ?? 1))} ×{" "}
-                            {Math.round((mainImage.height ?? 0) * (mainImage.scaleY ?? 1))}px
-                        </div>
-                        <div className="text-cyan-400">
-                            Extended: {newWidth} × {newHeight}px
-                        </div>
-                        <div className="text-white/50">
-                            Canvas: {project.width} × {project.height}px (unchanged)
-                        </div>
-                        <div className="text-cyan-300">
-                            Direction: {DIRECTIONS.find((d) => d.key === selectedDirection)?.label}
-                        </div>
+            <Tabs defaultValue="color" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 bg-slate-700/50">
+                    <TabsTrigger
+                        value="color"
+                        className="data-[state=active]:bg-cyan-500 data-[state=active]:text-white"
+                    >
+                        <Palette className="h-4 w-4 mr-2" />
+                        Color
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="image"
+                        className="data-[state=active]:bg-cyan-500 data-[state=active]:text-white"
+                    >
+                        <ImageIcon className="h-4 w-4 mr-2" />
+                        Image
+                    </TabsTrigger>
+                </TabsList>
+
+                {/* Color Tab */}
+                <TabsContent value="color" className="space-y-4 mt-6">
+                    <div>
+                        <h3 className="text-sm font-medium text-white mb-2">
+                            Solid Color Background
+                        </h3>
+                        <p className="text-xs text-white/70 mb-4">
+                            Choose a solid color for your canvas background
+                        </p>
                     </div>
-                </div>
-            )}
+                    <div className="space-y-4">
+                        <HexColorPicker
+                            color={backgroundColor}
+                            onChange={setBackgroundColor}
+                            style={{ width: "100%" }}
+                        />
+                        <div className="flex items-center gap-2">
+                            <Input
+                                value={backgroundColor}
+                                onChange={(e) => setBackgroundColor(e.target.value)}
+                                placeholder="#ffffff"
+                                className="flex-1 bg-slate-700 border-white/20 text-white"
+                            />
+                            <div
+                                className="w-10 h-10 rounded border border-white/20"
+                                style={{ backgroundColor }}
+                            />
+                        </div>
+                        <Button onClick={handleColorBackground} className="w-full" variant="primary">
+                            <Palette className="h-4 w-4 mr-2" />
+                            Apply Color
+                        </Button>
+                    </div>
+                </TabsContent>
 
-            {/* Apply Button */}
-            <Button
-                onClick={applyExtension}
-                disabled={!selectedDirection}
-                className="w-full"
-                variant="primary"
-            >
-                <Wand2 className="h-4 w-4 mr-2" />
-                Apply AI Extension
-            </Button>
+                {/* Image Tab */}
+                <TabsContent value="image" className="space-y-4 mt-6">
+                    <div>
+                        <h3 className="text-sm font-medium text-white mb-2">
+                            Image Background
+                        </h3>
+                        <p className="text-xs text-white/70 mb-4">
+                            Search and use high-quality images from Unsplash
+                        </p>
+                    </div>
 
-            {/* Instructions */}
-            <div className="bg-slate-700/30 rounded-lg p-3">
-                <p className="text-xs text-white/70">
-                    <strong>How it works:</strong> Select one direction → Set amount →
-                    Apply extension. AI will intelligently fill the new area in that direction.
-                </p>
+                    <div className="flex gap-2">
+                        <Input
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onKeyDown={handleSearchKeyPress}
+                            placeholder="Search for backgrounds..."
+                            className="flex-1 bg-slate-700 border-white/20 text-white"
+                        />
+                        <Button
+                            onClick={searchUnsplashImages}
+                            disabled={isSearching || !searchQuery.trim()}
+                            variant="primary"
+                        >
+                            {isSearching ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <Search className="h-4 w-4" />
+                            )}
+                        </Button>
+                    </div>
+
+                    {unsplashImages.length > 0 && (
+                        <div className="space-y-3">
+                            <h4 className="text-sm font-medium text-white">
+                                Search Results ({unsplashImages.length})
+                            </h4>
+                            <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
+                                {unsplashImages.map((image) => (
+                                    <div
+                                        key={image.id}
+                                        className="relative group cursor-pointer rounded-lg overflow-hidden border border-white/10 hover:border-cyan-400 transition-colors"
+                                        onClick={() => handleImageBackground(image.urls.regular, image.id)}
+                                    >
+                                        <img
+                                            src={image.urls.small}
+                                            alt={image.alt_description || "Background image"}
+                                            className="w-full h-24 object-cover"
+                                        />
+                                        {selectedImageId === image.id && (
+                                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                                <Loader2 className="h-5 w-5 animate-spin text-white" />
+                                            </div>
+                                        )}
+                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                            <Download className="h-5 w-5 text-white" />
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 right-0 bg-black/70 p-1">
+                                            <p className="text-xs text-white/80 truncate">
+                                                by {image.user.name}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {!isSearching && unsplashImages.length === 0 && searchQuery && (
+                        <div className="text-center py-8">
+                            <ImageIcon className="h-12 w-12 text-white/30 mx-auto mb-3" />
+                            <p className="text-white/70 text-sm">
+                                No images found for "{searchQuery}"
+                            </p>
+                            <p className="text-white/50 text-xs">Try a different search term</p>
+                        </div>
+                    )}
+
+                    {!searchQuery && unsplashImages.length === 0 && (
+                        <div className="text-center py-8">
+                            <Search className="h-12 w-12 text-white/30 mx-auto mb-3" />
+                            <p className="text-white/70 text-sm">Search for background images</p>
+                            <p className="text-white/50 text-xs">Powered by Unsplash</p>
+                        </div>
+                    )}
+                </TabsContent>
+            </Tabs>
+
+            <div className="pt-4 border-t border-white/10 bottom-0 w-full">
+                <Button onClick={handleRemoveBackground} className="w-full" variant="outline">
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Clear Canvas Background
+                </Button>
             </div>
         </div>
     );

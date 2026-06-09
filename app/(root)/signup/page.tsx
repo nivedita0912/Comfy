@@ -51,7 +51,7 @@ export default function SignUp() {
 
     const user = await response.json();
     if (user) {
-      setUserDetails(user);
+      setUserDetails(user.newUser);
       router.push("/");
     }
   }

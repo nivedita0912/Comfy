@@ -1,10 +1,10 @@
 "use client";
 import { createContext, Dispatch, SetStateAction, useContext } from "react";
-import { Canvas } from "fabric"; // ✅ not "fabric/node"
+import { Canvas } from "fabric";
 
 interface CanvasContextType {
   canvasEditor: Canvas | null;
-  setCanvasEditor: Dispatch<SetStateAction<Canvas | null>>; // ✅ null inside SetStateAction
+  setCanvasEditor: Dispatch<SetStateAction<Canvas | null>>;
   activeTool: string;
   onToolChange: Dispatch<SetStateAction<string>>;
   processingMessage: string | null;
