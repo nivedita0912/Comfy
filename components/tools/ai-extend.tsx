@@ -6,11 +6,22 @@ import { Slider } from "@/components/ui/slider";
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Wand2, InfoIcon } from "lucide-react";
 import { useCanvas } from "@/context/context";
 import { FabricImage, FabricObject } from "fabric";
-import { IProject } from "@/hooks/useDashboard";
 import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
 
 type Direction = "top" | "bottom" | "left" | "right";
 
+interface IProject {
+    _id: string;
+    title: string;
+    originalImageUrl?: string;
+    currentImageUrl?: string;
+    thumbnailUrl?: string;
+    width: number;
+    height: number;
+    canvasState?: string;
+    createdAt: number;
+    updatedAt: number;
+}
 interface DirectionConfig {
     key: Direction;
     label: string;
@@ -223,9 +234,8 @@ export function AIExtenderControls({ project }: { project: IProject }) {
                             key={key}
                             onClick={() => selectDirection(key)}
                             variant={selectedDirection === key ? "default" : "outline"}
-                            className={`flex items-center gap-2 ${
-                                selectedDirection === key ? "bg-cyan-500 hover:bg-cyan-600" : ""
-                            }`}
+                            className={`flex items-center gap-2 ${selectedDirection === key ? "bg-cyan-500 hover:bg-cyan-600" : ""
+                                }`}
                         >
                             <Icon className="h-4 w-4" />
                             {label}

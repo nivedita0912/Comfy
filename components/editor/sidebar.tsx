@@ -15,7 +15,8 @@ import { AIEdit } from "../tools/ai-edit";
 import { AIExtenderControls } from "../tools/ai-extend";
 import { CropContent } from "../tools/crop";
 import { ResizeControls } from "../tools/resize";
-// import { TextControls } from "../tools/text";
+import { TextControls } from "../tools/text";
+import { BackgroundControls } from "../tools/background_control";
 const TOOL_CONFIGS = {
     resize: {
         title: "Resize",
@@ -91,11 +92,11 @@ function renderToolContent({ activeTool, project }: { activeTool: string; projec
         case "adjust":
             return <AdjustControls />;
         case "background":
-            return <AIExtenderControls project={project} />;
+            return <BackgroundControls project={project} />;
         case "ai_extender":
             return <AIExtenderControls project={project} />;
-        // case "text":
-        //     return <TextControls />;
+        case "text":
+            return <TextControls />;
         case "ai_edit":
             return <AIEdit project={project} />;
         default:

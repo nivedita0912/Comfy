@@ -11,9 +11,10 @@ import {
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Upload, Sparkles, X, ImageIcon, Loader2, AlertCircleIcon } from "lucide-react";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
+import { useRouter } from "next/navigation";
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export default function NewProjectModel({ isOpen, onClose }: NewProjectModalProp
   const [projectTitle, setProjectTitle] = useState<string>("");
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
+  const [imageCreated, setImageCreated] = useState(false);
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
     console.log(file);
@@ -70,20 +72,22 @@ export default function NewProjectModel({ isOpen, onClose }: NewProjectModalProp
       })
       const data = await response.json();
       if (!data.success) {
-        throw new Error(data.error || "Failed to upload the image..")
         setError(data.error || "Failed to upload image");
+        // throw new Error(data.error || "Failed to upload the image..")
       }
       console.log("data : ", data)
     } catch (error) {
       console.error(error);
     } finally {
       setIsUploading(false);
+      setImageCreated(true);
     }
   };
 
+  useEffect(()=>{},[])
   const handleRemoveFile = (): void => {
     setSelected(null);
-    setProjectTitle("");
+     onClose();
   };
 
   return (

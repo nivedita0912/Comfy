@@ -2,8 +2,6 @@
 
 import InteractiveStats from "@/components/interactive-stats";
 import FeaturesSection from "@/components/features";
-// import InteractiveStats from "@/components/interactive-stats";
-// import PricingSection from "@/components/pricing";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState, useEffect } from "react";

@@ -22,12 +22,12 @@ export default function Profile() {
     const [From, setFrom] = useState({
         descprtion: "",
         username: "",
-
     });
     const Route = useRouter();
     const { userDetails, setUserDetails } = useAuth();
     function handleOnClick(target: string, push: string) {
         setActiveNav(target);
+        console.log(userDetails);
         Route.push(push);
     }
     async function handleLogOut() {
@@ -46,22 +46,24 @@ export default function Profile() {
         }));
     };
 
-    async function OnSubmit() {
-        const response = await fetch("/api/user",
-            {
-                method: "PATCH",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(Form),
-            })
+  async function OnSubmit() {
+    try {
+        const response = await fetch("/api/user", {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(From),
+        });
         const data = await response.json();
         if (data.success) {
             setUserDetails(data);
         }
+    } catch (err) {
+        console.error("Failed to update profile:", err);
     }
+}
     if (!userDetails) {
-        Route.push("/");
-        return null;
+        Route.push("/#Login");
     }
     return (
         <div
@@ -227,8 +229,8 @@ export default function Profile() {
                                                 <Input onChange={(e) => { handleOnClickForm(e.target) }} id="Oldpassword" name="Oldpassword" />
                                             </Field>
                                             <Field>
-                                                <Label htmlFor="NewPassword">Description</Label>
-                                                <Input onChange={(e) => { handleOnClickForm(e.target) }} id="description" name="description" />
+                                                <Label htmlFor="NewPassword">New Password</Label>
+                                                <Input onChange={(e) => { handleOnClickForm(e.target) }} id="newPassword" name="newPassword" />
                                             </Field>
                                         </FieldGroup>
                                         <DialogFooter>

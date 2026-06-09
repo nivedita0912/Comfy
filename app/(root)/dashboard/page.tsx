@@ -19,11 +19,10 @@ interface IProject {
 
 export default function Dashboard() {
    const [showNewProjectModel, setShowNewProjectModel] = useState(false);
-   const route = useRouter();
    const [Projects, setProjects] = useState<IProject[]>([]);
    const [isLoading, setLodaing] = useState<boolean>(true);
    const { userDetails } = useAuth();
-    const Route = useRouter();
+   const Route = useRouter();
    useEffect(() => {
       async function getProjects() {
          try {
@@ -47,10 +46,15 @@ export default function Dashboard() {
 
       getProjects();
    }, []);
-if (!userDetails) {
-    Route.push("/");
-    return null;
-}
+   useEffect(() => {
+      const timer = setTimeout(() => {
+         if (!userDetails) {
+            Route.push("/#Login");
+         }
+      }, 5000);
+
+      return () => clearTimeout(timer);
+   }, []);
 
    return (
       <div className="min-h-screen pt-32 pb-16">
@@ -86,7 +90,7 @@ if (!userDetails) {
             )}
 
             <NewProjectModel
-               isOpen={showNewProjectModel} 
+               isOpen={showNewProjectModel}
                onClose={() => setShowNewProjectModel(false)}
             />
          </div>

@@ -1,12 +1,11 @@
 "use client";
-
-import React, { useState } from "react";
+import  { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Expand, Lock, Unlock, Monitor } from "lucide-react";
 import { useCanvas } from "@/context/context";
 import { IProject } from "@/hooks/useDashboard";
-
+import { useRouter } from "next/navigation";
 interface AspectRatio {
   name: string;
   ratio: [number, number];
@@ -36,7 +35,7 @@ interface ResizeControlsProps {
 
 export function ResizeControls({ project }: ResizeControlsProps) {
   const { canvasEditor, processingMessage, setProcessingMessage } = useCanvas();
-
+  const route = useRouter();
   const [newWidth, setNewWidth] = useState<number>(project?.width ?? 800);
   const [newHeight, setNewHeight] = useState<number>(project?.height ?? 600);
   const [lockAspectRatio, setLockAspectRatio] = useState<boolean>(true);
@@ -100,7 +99,11 @@ export function ResizeControls({ project }: ResizeControlsProps) {
 
   const handleApplyResize = async (): Promise<void> => {
     if (!canvasEditor || !project || (newWidth === project.width && newHeight === project.height)) return;
-
+    setTimeout(() => {
+      if (!project) {
+        route.push("/#Login");
+      }
+    }, 500);
     setProcessingMessage("Resizing canvas...");
     setIsLoading(true);
 
@@ -238,3 +241,4 @@ export function ResizeControls({ project }: ResizeControlsProps) {
     </div>
   );
 }
+
